@@ -1,102 +1,196 @@
 import {
   Link,
+  useLocation,
+  useNavigate,
 } from "react-router-dom";
 
-import {
-  useEffect,
-  useState,
-} from "react";
-
 function Navbar() {
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  const token =
-    localStorage.getItem("token");
+  const token = localStorage.getItem("token");
 
-  const [darkMode, setDarkMode] =
-    useState(false);
+  const user = JSON.parse(
+    localStorage.getItem("user") || "null"
+  );
 
-  useEffect(() => {
-
-    if (darkMode) {
-
-      document.documentElement.classList.add(
-        "dark"
-      );
-
-    } else {
-
-      document.documentElement.classList.remove(
-        "dark"
-      );
-
-    }
-
-  }, [darkMode]);
+  const isAuthPage =
+    location.pathname === "/login" ||
+    location.pathname === "/register";
 
   const logout = () => {
-
     localStorage.removeItem("token");
+    localStorage.removeItem("user");
 
-    window.location.href = "/login";
+    navigate("/");
   };
 
+  const navClass = (path) =>
+    location.pathname === path
+      ? "text-black bg-[#d7ff5f]"
+      : "text-gray-300 hover:text-[#d7ff5f] hover:bg-white/10";
+
+  if (isAuthPage) {
+    return null;
+  }
+
   return (
-    <div className="bg-blue-600 dark:bg-gray-800 text-white px-6 py-4 flex justify-between items-center">
+    <nav className="sticky top-0 z-50 bg-[#111111]/95 backdrop-blur-xl border-b border-white/10">
+      <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+        <Link
+          to={token ? "/home" : "/"}
+          className="flex items-center gap-3"
+        >
+          <div className="w-11 h-11 rounded-2xl bg-[#d7ff5f] text-black flex items-center justify-center font-black text-xl">
+            P
+          </div>
 
-      <h1 className="font-bold text-xl">
-        Pengaduan Masyarakat
-      </h1>
+          <div>
+            <h1 className="text-white font-black text-xl leading-none">
+              Pengaduan
+            </h1>
 
-      <div className="flex gap-4 items-center">
-
-        <Link to="/">
-          Home
+            <p className="text-gray-400 text-xs mt-1">
+              Public Report System
+            </p>
+          </div>
         </Link>
 
-        {token && (
-          <>
-            <Link to="/create-laporan">
-              Buat Laporan
-            </Link>
+        <div className="flex items-center gap-3 font-bold">
+          {!token && (
+            <>
+              <Link
+                to="/"
+                className={`px-4 py-2 rounded-full transition ${navClass("/")}`}
+              >
+                Home
+              </Link>
 
-            <Link to="/admin">
-              Admin
-            </Link>
+              <Link
+                to="/laporan-public"
+                className={`px-4 py-2 rounded-full transition ${navClass("/laporan-public")}`}
+              >
+                Laporan Publik
+              </Link>
 
-            <button
-              onClick={logout}
-            >
-              Logout
-            </button>
-          </>
-        )}
+              <Link
+                to="/login"
+                className={`px-4 py-2 rounded-full transition ${navClass("/login")}`}
+              >
+                Login
+              </Link>
 
-        {!token && (
-          <>
-            <Link to="/login">
-              Login
-            </Link>
+              <Link
+                to="/register"
+                className="bg-[#d7ff5f] text-black px-5 py-2 rounded-full font-black hover:scale-105 transition"
+              >
+                Register
+              </Link>
+            </>
+          )}
 
-            <Link to="/register">
-              Register
-            </Link>
-          </>
-        )}
+          {token && user?.role === "user" && (
+            <>
+              <Link
+                to="/home"
+                className={`px-4 py-2 rounded-full transition ${navClass("/home")}`}
+              >
+                Home
+              </Link>
 
-        {/* DARK MODE BUTTON */}
-        <button
-          onClick={() =>
-            setDarkMode(!darkMode)
-          }
-          className="bg-white text-black px-4 py-2 rounded-xl"
-        >
-          {darkMode
-            ? "Light"
-            : "Dark"}
-        </button>
+              <Link
+                to="/create-laporan"
+                className={`px-4 py-2 rounded-full transition ${navClass("/create-laporan")}`}
+              >
+                Buat Laporan
+              </Link>
 
+              <Link
+                to="/laporan-public"
+                className={`px-4 py-2 rounded-full transition ${navClass("/laporan-public")}`}
+              >
+                Public
+              </Link>
+
+              <Link
+                to="/history-laporan"
+                className={`px-4 py-2 rounded-full transition ${navClass("/history-laporan")}`}
+              >
+                History
+              </Link>
+
+              <Link
+                to="/notification"
+                className={`px-4 py-2 rounded-full transition ${navClass("/notification")}`}
+              >
+                Notifikasi
+              </Link>
+            </>
+          )}
+
+          {token && user?.role === "admin" && (
+            <>
+              <Link
+                to="/admin"
+                className={`px-4 py-2 rounded-full transition ${navClass("/admin")}`}
+              >
+                Admin
+              </Link>
+
+              <Link
+                to="/laporan-public"
+                className={`px-4 py-2 rounded-full transition ${navClass("/laporan-public")}`}
+              >
+                Public
+              </Link>
+            </>
+          )}
+
+          {token && user?.role === "super_admin" && (
+            <>
+              <Link
+                to="/admin"
+                className={`px-4 py-2 rounded-full transition ${navClass("/admin")}`}
+              >
+                Admin
+              </Link>
+
+              <Link
+                to="/super-admin"
+                className={`px-4 py-2 rounded-full transition ${navClass("/super-admin")}`}
+              >
+                Super Admin
+              </Link>
+
+              <Link
+                to="/laporan-public"
+                className={`px-4 py-2 rounded-full transition ${navClass("/laporan-public")}`}
+              >
+                Public
+              </Link>
+            </>
+          )}
+
+          {token && (
+            <>
+              <Link
+                to="/profile"
+                className={`px-4 py-2 rounded-full transition ${navClass("/profile")}`}
+              >
+                Profile
+              </Link>
+
+              <button
+                onClick={logout}
+                className="bg-red-500/15 border border-red-500/30 text-red-400 px-5 py-2 rounded-full hover:bg-red-500 hover:text-white transition font-black"
+              >
+                Logout
+              </button>
+            </>
+          )}
+        </div>
       </div>
-    </div>
+    </nav>
   );
 }
 
